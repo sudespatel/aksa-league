@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aksa League</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9f9f9;
+    }
+    header {
+      background: #222;
+      color: white;
+      padding: 15px;
+      text-align: center;
+    }
+    .container {
+      padding: 20px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+      text-align: center;
+      padding: 10px;
+    }
+    th {
+      background: #333;
+      color: white;
+    }
+    button {
+      padding: 5px 10px;
+      background: #28a745;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      margin: 2px;
+    }
+    button:hover {
+      background: #218838;
+    }
+    .scoreboard {
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .winner {
+      font-size: 18px;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    .clear-btn {
+      background: red;
+      color: white;
+      padding: 10px 15px;
+      margin-top: 20px;
+      width: 100%;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .clear-btn:hover {
+      background: darkred;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Aksa League ⚽</h1>
+  </header>
+
+  <div class="container">
+    <h2>Team Scoreboard</h2>
+    <div class="scoreboard">
+      <p>Team 1: <span id="team1-score">0</span></p>
+      <p>Team 2: <span id="team2-score">0</span></p>
+      <button onclick="addScore(1)">+ Team 1 Goal</button>
+      <button onclick="addScore(2)">+ Team 2 Goal</button>
+      <button onclick="declareWinner()">Declare Winner</button>
+      <div class="winner" id="winner"></div>
+    </div>
+
+    <h2>Players Stats</h2>
+    <table id="playersTable">
+      <tr>
+        <th>Player</th>
+        <th>Goals</th>
+        <th>Assists</th>
+        <th>Actions</th>
+      </tr>
+    </table>
+
+    <button class="clear-btn" onclick="clearAll()">Clear All Data</button>
+  </div>
+
+  <script>
+    const players = [
+      "REHAN", "MUAZZ", "HURERA", "HUZEIFA", "USMAN",
+      "ISMAIL", "SOHAIB", "MAZZ", "IMRAN", "MUFID",
+      "MUJAHID", "SHEZAD", "ABDULLAH", "ANAS", "FARHAN"
+    ];
+
+    // Load stats from localStorage
+    let stats = JSON.parse(localStorage.getItem("aksaStats")) || {};
+    let team1Score = parseInt(localStorage.getItem("team1Score")) || 0;
+    let team2Score = parseInt(localStorage.getItem("team2Score")) || 0;
+    let winner = localStorage.getItem("winner") || "";
+
+    // Show team scores and winner
+    document.getElementById("team1-score").innerText = team1Score;
+    document.getElementById("team2-score").innerText = team2Score;
+    document.getElementById("winner").innerText = winner;
+
+    // Create player table rows
+    const table = document.getElementById("playersTable");
+    function renderTable() {
+      table.innerHTML = `
+        <tr>
+          <th>Player</th>
+          <th>Goals</th>
+          <th>Assists</th>
+          <th>Actions</th>
+        </tr>
+      `;
+      players.forEach(player => {
+        if (!stats[player]) stats[player] = { goals: 0, assists: 0 };
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${player}</td>
+          <td id="goals-${player}">${stats[player].goals}</td>
+          <td id="assists-${player}">${stats[player].assists}</td>
+          <td>
+            <button onclick="addGoal('${player}')">+ Goal</button>
+            <button onclick="addAssist('${player}')">+ Assist</button>
+          </td>
+        `;
+        table.appendChild(row);
+      });
+      document.getElementById("team1-score").innerText = team1Score;
+      document.getElementById("team2-score").innerText = team2Score;
+      document.getElementById("winner").innerText = winner;
+    }
+
+    function saveData() {
+      localStorage.setItem("aksaStats", JSON.stringify(stats));
+      localStorage.setItem("team1Score", team1Score);
+      localStorage.setItem("team2Score", team2Score);
+      localStorage.setItem("winner", winner);
+    }
+
+    function addGoal(player) {
+      stats[player].goals++;
+      saveData();
+      renderTable();
+    }
+
+    function addAssist(player) {
+      stats[player].assists++;
+      saveData();
+      renderTable();
+    }
+
+    function addScore(team) {
+      if (team === 1) team1Score++;
+      else team2Score++;
+      saveData();
+      renderTable();
+    }
+
+    function declareWinner() {
+      if (team1Score > team2Score) winner = "🏆 Team 1 Wins!";
+      else if (team2Score > team1Score) winner = "🏆 Team 2 Wins!";
+      else winner = "🤝 Match Draw!";
+      saveData();
+      renderTable();
+    }
+
+    function clearAll() {
+      if (confirm("Are you sure you want to clear all data?")) {
+        stats = {};
+        team1Score = 0;
+        team2Score = 0;
+        winner = "";
+        localStorage.clear();
+        renderTable();
+      }
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>
